@@ -29,68 +29,95 @@ foreach ($stockRows as $sr) {
 ?>
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <div class="btn-group btn-group-sm">
-        <a href="index.php" class="btn <?= $catFilter === 0 ? 'btn-dark' : 'btn-outline-secondary' ?>">All</a>
-        <?php foreach ($categories as $c): ?>
-            <a href="?cat=<?= (int)$c['id'] ?>" class="btn <?= $catFilter === (int)$c['id'] ? 'btn-warning fw-semibold' : 'btn-outline-secondary' ?>"><?= h($c['name']) ?></a>
-        <?php endforeach; ?>
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <div class="btn-group btn-group-sm">
+            <a href="index.php" class="btn <?= $catFilter === 0 ? 'btn-dark' : 'btn-outline-secondary' ?>">All</a>
+            <?php foreach ($categories as $c): ?>
+                <a href="?cat=<?= (int)$c['id'] ?>" class="btn <?= $catFilter === (int)$c['id'] ? 'btn-warning fw-semibold' : 'btn-outline-secondary' ?>"><?= h($c['name']) ?></a>
+            <?php endforeach; ?>
+        </div>
+        <input type="text" id="prodSearch" onkeyup="filterProducts()" class="form-control form-control-sm" style="width:220px;" placeholder="Search SKU, barcode, name...">
     </div>
     <a href="create.php" class="btn btn-dark btn-sm"><i class="bi bi-plus-lg"></i> Add Product</a>
 </div>
 
-<div class="row g-3">
-    <?php foreach ($products as $p):
-        $pid = (int)$p['id'];
-        $locs = $stockMap[$pid] ?? [];
-    ?>
-    <div class="col-12 col-md-6 col-xl-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="bg-light border-bottom p-2 text-center position-relative" style="height:170px;">
-                <img src="<?= BASE_URL . '/' . h($p['image_path']) ?>?v=2" alt="<?= h($p['name']) ?>" class="h-100 mw-100 object-fit-contain">
-                <span class="badge bg-dark position-absolute top-0 start-0 m-2"><?= h($p['sku']) ?></span>
-                <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2"><?= h($p['cat_name']) ?> › <?= h($p['sub_name']) ?></span>
-            </div>
-            <div class="card-body d-flex flex-column">
-                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                    <h6 class="fw-bold mb-0"><?= h($p['name']) ?></h6>
-                    <a href="edit.php?id=<?= $pid ?>" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.75rem;">Edit</a>
-                </div>
-                <div class="text-muted small mb-2">Barcode: <?= h($p['barcode']) ?> • Unit: <?= h($p['unit']) ?><?= !$p['is_active'] ? ' • <span class="text-danger fw-semibold">Inactive</span>' : '' ?></div>
-                <div class="row g-1 text-center bg-light rounded p-2 mb-2 small">
-                    <div class="col-4"><div class="text-muted" style="font-size:0.7rem;">Purchase</div><strong><?= money($p['purchase_price']) ?></strong></div>
-                    <div class="col-4"><div class="text-muted" style="font-size:0.7rem;">Retail</div><strong class="text-dark"><?= money($p['retail_price']) ?></strong></div>
-                    <div class="col-4"><div class="text-muted" style="font-size:0.7rem;">Wholesale</div><strong class="text-primary"><?= money($p['wholesale_price']) ?></strong></div>
-                </div>
-                <div class="mt-auto small">
-                    <div class="fw-semibold text-muted mb-1" style="font-size:0.75rem;">Stock Locations:</div>
-                    <div class="row g-1">
-                        <?php foreach ($branches as $b):
-                            if ($activeBranchId > 0 && (int)$b['id'] !== $activeBranchId) continue;
-                            $st = $locs['branch_' . $b['id']] ?? ['good_qty' => 0, 'in_transit_qty' => 0, 'bad_qty' => 0];
-                        ?>
-                        <div class="col-6">
-                            <div class="bg-primary-subtle text-primary-emphasis px-2 py-1 rounded d-flex justify-content-between" style="font-size:0.75rem;">
-                                <span><?= h($b['code']) ?></span>
-                                <strong><?= (int)$st['good_qty'] ?></strong>
-                            </div>
+<div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small" id="prodTable">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:56px;">Image</th>
+                    <th>SKU / Barcode</th>
+                    <th>Product Name</th>
+                    <th>Category</th>
+                    <th class="text-end">Purchase</th>
+                    <th class="text-end">Retail</th>
+                    <th class="text-end">Wholesale</th>
+                    <th>Stock Locations</th>
+                    <th>Status</th>
+                    <th class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php if (empty($products)): ?>
+                    <tr><td colspan="10" class="text-center text-muted py-4">No products found.</td></tr>
+                <?php else: foreach ($products as $p):
+                    $pid = (int)$p['id'];
+                    $locs = $stockMap[$pid] ?? [];
+                ?>
+                <tr class="prod-row" data-search="<?= h(strtolower($p['sku'] . ' ' . $p['barcode'] . ' ' . $p['name'] . ' ' . $p['cat_name'] . ' ' . $p['sub_name'])) ?>">
+                    <td>
+                        <img src="<?= BASE_URL . '/' . h($p['image_path']) ?>?v=2" alt="" style="width:44px;height:44px;" class="object-fit-contain bg-light rounded border p-0.5">
+                    </td>
+                    <td>
+                        <div class="fw-bold"><?= h($p['sku']) ?></div>
+                        <div class="text-muted" style="font-size:0.75rem;"><?= h($p['barcode']) ?></div>
+                    </td>
+                    <td>
+                        <div class="fw-semibold text-dark"><?= h($p['name']) ?></div>
+                        <div class="text-muted" style="font-size:0.75rem;">Unit: <?= h($p['unit']) ?></div>
+                    </td>
+                    <td>
+                        <span class="badge bg-warning-subtle text-warning-emphasis"><?= h($p['cat_name']) ?> › <?= h($p['sub_name']) ?></span>
+                    </td>
+                    <td class="text-end"><?= money($p['purchase_price']) ?></td>
+                    <td class="text-end fw-semibold"><?= money($p['retail_price']) ?></td>
+                    <td class="text-end text-primary fw-semibold"><?= money($p['wholesale_price']) ?></td>
+                    <td>
+                        <div class="d-flex flex-wrap gap-1">
+                            <?php foreach ($branches as $b):
+                                if ($activeBranchId > 0 && (int)$b['id'] !== $activeBranchId) continue;
+                                $st = $locs['branch_' . $b['id']] ?? ['good_qty' => 0];
+                            ?>
+                                <span class="badge bg-primary-subtle text-primary-emphasis"><?= h($b['code']) ?>: <?= (int)$st['good_qty'] ?></span>
+                            <?php endforeach; ?>
+                            <?php foreach ($warehouses as $w):
+                                $st = $locs['warehouse_' . $w['id']] ?? ['good_qty' => 0];
+                            ?>
+                                <span class="badge bg-warning-subtle text-warning-emphasis"><?= h($w['code']) ?>: <?= (int)$st['good_qty'] ?></span>
+                            <?php endforeach; ?>
                         </div>
-                        <?php endforeach; ?>
-                        <?php foreach ($warehouses as $w):
-                            $st = $locs['warehouse_' . $w['id']] ?? ['good_qty' => 0, 'in_transit_qty' => 0, 'bad_qty' => 0];
-                        ?>
-                        <div class="col-6">
-                            <div class="bg-warning-subtle text-warning-emphasis px-2 py-1 rounded d-flex justify-content-between" style="font-size:0.75rem;">
-                                <span><?= h($w['code']) ?></span>
-                                <strong><?= (int)$st['good_qty'] ?></strong>
-                            </div>
-                        </div>
-                        <?php endforeach; ?>
-                    </div>
-                </div>
-            </div>
-        </div>
+                    </td>
+                    <td>
+                        <span class="badge <?= $p['is_active'] ? 'bg-success' : 'bg-secondary' ?>"><?= $p['is_active'] ? 'Active' : 'Inactive' ?></span>
+                    </td>
+                    <td class="text-end">
+                        <a href="edit.php?id=<?= $pid ?>" class="btn btn-sm btn-outline-primary py-0 px-2">Edit</a>
+                    </td>
+                </tr>
+                <?php endforeach; endif; ?>
+            </tbody>
+        </table>
     </div>
-    <?php endforeach; ?>
 </div>
+
+<script>
+function filterProducts() {
+    const q = document.getElementById('prodSearch').value.toLowerCase();
+    document.querySelectorAll('.prod-row').forEach(tr => {
+        tr.style.display = tr.dataset.search.includes(q) ? '' : 'none';
+    });
+}
+</script>
 
 <?php include __DIR__ . '/../../includes/footer.php'; ?>
