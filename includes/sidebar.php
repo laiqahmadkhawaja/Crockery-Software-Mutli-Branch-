@@ -21,12 +21,13 @@ $menu = [
     ['perm' => 'users',      'url' => BASE_URL . '/modules/users/index.php', 'label' => 'Users & Roles', 'icon' => 'bi-shield-lock'],
     ['perm' => 'settings',   'url' => BASE_URL . '/modules/settings/index.php', 'label' => 'Business Settings', 'icon' => 'bi-gear'],
 ];
+$bizSidebar = getBusinessSettings($conn);
 ?>
 <aside class="no-print erp-sidebar p-3 d-flex flex-column">
     <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom border-secondary">
         <div>
-            <div class="fw-bold text-white">Crockery & Steel</div>
-            <div class="text-secondary" style="font-size: 0.72rem;">Multi-Branch ERP</div>
+            <div class="fw-bold text-white"><?= h($bizSidebar['business_name']) ?></div>
+            <div class="text-secondary" style="font-size: 0.72rem;"><?= h($bizSidebar['tagline']) ?></div>
         </div>
         <button class="btn btn-sm btn-outline-light d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#erpNav">
             <i class="bi bi-list"></i>

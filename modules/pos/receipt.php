@@ -128,7 +128,7 @@ require_once __DIR__ . '/../../includes/header.php';
 <!-- ==================== 80MM THERMAL RECEIPT ==================== -->
 <div class="thermal-sheet">
     <div style="text-align:center;">
-        <div style="font-size:15px; font-weight:bold; text-transform:uppercase;"><?= h($inv['branch_name']) ?></div>
+        <div style="font-size:16px; font-weight:800; text-transform:uppercase;"><?= h($bizSettings['business_name']) ?></div>
         <div style="font-size:11px;"><?= h($inv['branch_address']) ?></div>
         <div style="font-size:11px;">Tel: <?= h($inv['branch_phone']) ?></div>
         <div style="font-size:11px; font-weight:bold; margin-top:4px;">*** <?= strtoupper(h($inv['sale_type'])) ?> RECEIPT ***</div>
@@ -141,6 +141,7 @@ require_once __DIR__ . '/../../includes/header.php';
             <span>Inv: <strong><?= h($inv['invoice_no']) ?></strong></span>
             <span><?= h(date('d-M-y H:i', strtotime($inv['created_at']))) ?></span>
         </div>
+        <div>Branch: <?= h($inv['branch_name']) ?></div>
         <div>Customer: <strong><?= h($custDisplayName) ?></strong><?= $custDisplayPhone !== '' ? ' (' . h($custDisplayPhone) . ')' : '' ?></div>
         <div style="display:flex; justify-content:space-between;">
             <span>Salesman: <?= h($inv['salesman_name']) ?></span>
@@ -222,9 +223,9 @@ require_once __DIR__ . '/../../includes/header.php';
 <div class="a4-sheet">
     <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-4">
         <div>
-            <h3 class="fw-bold mb-1 text-dark"><?= h($inv['branch_name']) ?></h3>
+            <h3 class="fw-bold mb-1 text-dark"><?= h($bizSettings['business_name']) ?></h3>
             <div class="text-muted small"><?= h($inv['branch_address']) ?></div>
-            <div class="text-muted small">Phone: <?= h($inv['branch_phone']) ?> • Branch Code: <?= h($inv['branch_code']) ?></div>
+            <div class="text-muted small">Phone: <?= h($inv['branch_phone']) ?> • Branch: <?= h($inv['branch_name']) ?> (<?= h($inv['branch_code']) ?>)</div>
         </div>
         <div class="text-end">
             <span class="badge bg-dark fs-6 px-3 py-2 mb-2"><?= strtoupper(h($inv['sale_type'])) ?> INVOICE</span>
