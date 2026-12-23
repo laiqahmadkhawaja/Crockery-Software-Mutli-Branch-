@@ -51,8 +51,11 @@ foreach ($stockRows as $sr) {
                 <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2"><?= h($p['cat_name']) ?> › <?= h($p['sub_name']) ?></span>
             </div>
             <div class="card-body d-flex flex-column">
-                <h6 class="fw-bold mb-1"><?= h($p['name']) ?></h6>
-                <div class="text-muted small mb-2">Barcode: <?= h($p['barcode']) ?> • Unit: <?= h($p['unit']) ?></div>
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                    <h6 class="fw-bold mb-0"><?= h($p['name']) ?></h6>
+                    <a href="edit.php?id=<?= $pid ?>" class="btn btn-sm btn-outline-primary py-0 px-2" style="font-size:0.75rem;">Edit</a>
+                </div>
+                <div class="text-muted small mb-2">Barcode: <?= h($p['barcode']) ?> • Unit: <?= h($p['unit']) ?><?= !$p['is_active'] ? ' • <span class="text-danger fw-semibold">Inactive</span>' : '' ?></div>
                 <div class="row g-1 text-center bg-light rounded p-2 mb-2 small">
                     <div class="col-4"><div class="text-muted" style="font-size:0.7rem;">Purchase</div><strong><?= money($p['purchase_price']) ?></strong></div>
                     <div class="col-4"><div class="text-muted" style="font-size:0.7rem;">Retail</div><strong class="text-dark"><?= money($p['retail_price']) ?></strong></div>
