@@ -32,6 +32,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'add_e
     exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'delete_expense') {
+    verifyCsrf();
+    $delId = (int)($_POST['expense_id'] ?? 0);
+    $row = $conn->query("SELECT * FROM transactions WHERE id = {$delId} AND txn_type = 'Expense'")->fetch_assoc();
+    if ($row) {
+        $conn->begin_transaction();
+        try {
+            $conn->query("DELETE FROM transactions WHERE id = {$delId} AND txn_type = 'Expense'");
+            logAudit($conn, 'DELETE_EXPENSE', "Deleted {$row['ref_no']}: {$row['party_name']} (" . money($row['amount']) . ")");
+            $conn->commit();
+            setFlash('success', "Expense {$row['ref_no']} deleted and logged.");
+        } catch (Throwable $e) {
+            $conn->rollback();
+            setFlash('error', $e->getMessage());
+        }
+    }
+    header('Location: index.php');
+    exit;
+}
+
 $pageTitle = 'Expenses Management';
 require_once __DIR__ . '/../../includes/header.php';
 
@@ -117,11 +137,11 @@ $expCategories = ['Shop Rent', 'Electricity & Utilities', 'Transport & Freight',
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 small">
                     <thead class="table-light">
-                        <tr><th>Date</th><th>Ref #</th><th>Branch</th><th>Category</th><th>Paid To</th><th>Description</th><th class="text-end">Amount</th></tr>
+                        <tr><th>Date</th><th>Ref #</th><th>Branch</th><th>Category</th><th>Paid To</th><th>Description</th><th class="text-end">Amount</th><th class="no-print text-end">Actions</th></tr>
                     </thead>
                     <tbody>
                         <?php if (empty($expenses)): ?>
-                            <tr><td colspan="7" class="text-center text-muted py-4">No expenses recorded in this period.</td></tr>
+                            <tr><td colspan="8" class="text-center text-muted py-4">No expenses recorded in this period.</td></tr>
                         <?php else: foreach ($expenses as $e): ?>
                         <tr>
                             <td class="text-muted"><?= h(substr($e['created_at'], 0, 16)) ?></td>
@@ -131,6 +151,15 @@ $expCategories = ['Shop Rent', 'Electricity & Utilities', 'Transport & Freight',
                             <td class="fw-semibold"><?= h($e['party_name']) ?></td>
                             <td class="text-muted"><?= h($e['description']) ?></td>
                             <td class="text-end fw-bold text-danger"><?= money($e['amount']) ?></td>
+                            <td class="no-print text-end text-nowrap">
+                                <a href="edit.php?id=<?= (int)$e['id'] ?>" class="btn btn-sm btn-outline-primary py-0 px-2">Edit</a>
+                                <form method="POST" class="d-inline" onsubmit="return confirm('Delete expense <?= h($e['ref_no']) ?>?')">
+                                    <?= csrfField() ?>
+                                    <input type="hidden" name="action" value="delete_expense">
+                                    <input type="hidden" name="expense_id" value="<?= (int)$e['id'] ?>">
+                                    <button class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+                                </form>
+                            </td>
                         </tr>
                         <?php endforeach; endif; ?>
                     </tbody>

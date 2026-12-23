@@ -70,6 +70,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 setFlash('error', $e->getMessage());
             }
         }
+    } elseif ($action === 'delete_payroll') {
+        $delId = (int)($_POST['payroll_id'] ?? 0);
+        $conn->begin_transaction();
+        try {
+            $row = $conn->query("SELECT p.*, s.name AS sm_name FROM payroll p JOIN salesmen s ON s.id = p.salesman_id WHERE p.id = {$delId} FOR UPDATE")->fetch_assoc();
+            if (!$row) throw new RuntimeException('Payroll record not found.');
+
+            $ref = 'PAY-' . $row['payroll_month'] . '-' . $row['salesman_id'];
+            $conn->query("DELETE FROM transactions WHERE ref_no = '{$conn->real_escape_string($ref)}' AND txn_type = 'Payroll'");
+            if ((float)$row['advances_deducted'] > 0) {
+                $conn->query("UPDATE salesmen_advances SET is_settled = 0 WHERE salesman_id = " . (int)$row['salesman_id']);
+            }
+            $conn->query("DELETE FROM payroll WHERE id = {$delId}");
+            logAudit($conn, 'DELETE_PAYROLL', "Deleted payroll {$ref} ({$row['sm_name']}): Net " . money($row['net_salary']));
+            $conn->commit();
+            setFlash('success', "Payroll {$ref} deleted and advances restored.");
+        } catch (Throwable $e) {
+            $conn->rollback();
+            setFlash('error', $e->getMessage());
+        }
     }
     header('Location: index.php?month=' . urlencode($month));
     exit;
@@ -162,6 +182,51 @@ $salesmen = $conn->query("
                     </td>
                 </tr>
                 <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<?php
+$payHistory = $conn->query("
+    SELECT p.*, s.name AS sm_name, b.code AS branch_code
+    FROM payroll p
+    JOIN salesmen s ON s.id = p.salesman_id
+    JOIN branches b ON b.id = p.branch_id
+    WHERE p.payroll_month = '{$conn->real_escape_string($month)}' " . ($activeBranchId > 0 ? "AND p.branch_id = {$activeBranchId}" : "") . "
+    ORDER BY p.id DESC
+")->fetch_all(MYSQLI_ASSOC);
+?>
+<div class="card border-0 shadow-sm mt-4">
+    <div class="card-header bg-white fw-bold">Finalized Payroll History (<?= h($month) ?>)</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr><th>Staff</th><th>Branch</th><th class="text-end">Basic</th><th class="text-end">Sales Comm.</th><th class="text-end">Profit Bonus</th><th class="text-end">Advances</th><th class="text-end">Net Paid</th><th class="no-print text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                <?php if (empty($payHistory)): ?>
+                    <tr><td colspan="8" class="text-center text-muted py-3">No payroll finalized for <?= h($month) ?> yet.</td></tr>
+                <?php else: foreach ($payHistory as $ph): ?>
+                <tr>
+                    <td class="fw-semibold"><?= h($ph['sm_name']) ?></td>
+                    <td><span class="badge bg-secondary"><?= h($ph['branch_code']) ?></span></td>
+                    <td class="text-end"><?= money($ph['basic_salary']) ?></td>
+                    <td class="text-end text-success"><?= money($ph['sales_commission']) ?></td>
+                    <td class="text-end text-primary"><?= money($ph['profit_bonus']) ?></td>
+                    <td class="text-end text-danger"><?= money($ph['advances_deducted']) ?></td>
+                    <td class="text-end fw-bold"><?= money($ph['net_salary']) ?></td>
+                    <td class="no-print text-end text-nowrap">
+                        <a href="edit.php?id=<?= (int)$ph['id'] ?>" class="btn btn-sm btn-outline-primary py-0 px-2">Edit</a>
+                        <form method="POST" class="d-inline" onsubmit="return confirm('Delete payroll for <?= h($ph['sm_name']) ?>?')">
+                            <?= csrfField() ?>
+                            <input type="hidden" name="action" value="delete_payroll">
+                            <input type="hidden" name="payroll_id" value="<?= (int)$ph['id'] ?>">
+                            <button class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                <?php endforeach; endif; ?>
             </tbody>
         </table>
     </div>

@@ -59,6 +59,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 setFlash('error', $e->getMessage());
             }
         }
+    } elseif ($action === 'delete_payment') {
+        $delId = (int)($_POST['payment_id'] ?? 0);
+        $conn->begin_transaction();
+        try {
+            $row = $conn->query("SELECT * FROM transactions WHERE id = {$delId} AND txn_type IN ('Supplier Payment','Customer Receipt') FOR UPDATE")->fetch_assoc();
+            if (!$row) throw new RuntimeException('Payment record not found.');
+
+            $amt = (float)$row['amount'];
+            if (!empty($row['party_id'])) {
+                if ($row['txn_type'] === 'Supplier Payment') {
+                    $conn->query("UPDATE suppliers SET balance = balance + {$amt} WHERE id = " . (int)$row['party_id']);
+                } else {
+                    $conn->query("UPDATE customers SET balance = balance + {$amt} WHERE id = " . (int)$row['party_id']);
+                }
+            }
+            $conn->query("DELETE FROM transactions WHERE id = {$delId}");
+            logAudit($conn, 'DELETE_PAYMENT', "Deleted {$row['ref_no']} ({$row['party_name']}): " . money($amt));
+            $conn->commit();
+            setFlash('success', "Payment {$row['ref_no']} deleted and party Khata restored.");
+        } catch (Throwable $e) {
+            $conn->rollback();
+            setFlash('error', $e->getMessage());
+        }
     }
     header('Location: index.php');
     exit;
@@ -195,10 +218,17 @@ $payments = $conn->query("
                     <td class="fw-semibold"><?= h($p['party_name']) ?></td>
                     <td class="text-muted"><?= h($p['description']) ?></td>
                     <td class="text-end fw-bold <?= $isRec ? 'text-success' : 'text-danger' ?>"><?= money($p['amount']) ?></td>
-                    <td class="no-print text-end">
+                    <td class="no-print text-end text-nowrap">
                         <?php if (!empty($p['party_id'])): ?>
                             <a href="<?= BASE_URL ?>/modules/accounting/ledger.php?type=<?= h($p['party_type']) ?>&id=<?= (int)$p['party_id'] ?>" class="btn btn-sm btn-outline-dark py-0 px-2">Ledger</a>
                         <?php endif; ?>
+                        <a href="edit.php?id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline-primary py-0 px-2">Edit</a>
+                        <form method="POST" class="d-inline" onsubmit="return confirm('Delete <?= h($p['ref_no']) ?> and restore party balance?')">
+                            <?= csrfField() ?>
+                            <input type="hidden" name="action" value="delete_payment">
+                            <input type="hidden" name="payment_id" value="<?= (int)$p['id'] ?>">
+                            <button class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+                        </form>
                     </td>
                 </tr>
                 <?php endforeach; endif; ?>
