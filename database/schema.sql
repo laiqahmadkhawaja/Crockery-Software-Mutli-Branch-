@@ -141,28 +141,6 @@ CREATE TABLE IF NOT EXISTS stock_movements (
     FOREIGN KEY (product_id) REFERENCES products(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS sales_returns (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    return_no VARCHAR(40) NOT NULL UNIQUE,
-    invoice_id INT NOT NULL,
-    branch_id INT NOT NULL,
-    return_amount DECIMAL(15,2) NOT NULL DEFAULT 0.00,
-    reason VARCHAR(255) DEFAULT '',
-    created_by INT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (invoice_id) REFERENCES sales_invoices(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS sales_return_items (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    return_id INT NOT NULL,
-    product_id INT NOT NULL,
-    qty INT NOT NULL,
-    unit_price DECIMAL(15,2) NOT NULL,
-    line_total DECIMAL(15,2) NOT NULL,
-    FOREIGN KEY (return_id) REFERENCES sales_returns(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
 CREATE TABLE IF NOT EXISTS stock_transfers (
     id INT AUTO_INCREMENT PRIMARY KEY,
     transfer_no VARCHAR(40) NOT NULL UNIQUE,
@@ -184,28 +162,6 @@ CREATE TABLE IF NOT EXISTS stock_transfer_items (
     qty INT NOT NULL,
     FOREIGN KEY (transfer_id) REFERENCES stock_transfers(id) ON DELETE CASCADE,
     FOREIGN KEY (product_id) REFERENCES products(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS sales_returns (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    return_no VARCHAR(40) NOT NULL UNIQUE,
-    invoice_id INT NOT NULL,
-    branch_id INT NOT NULL,
-    return_amount DECIMAL(15,2) NOT NULL DEFAULT 0.00,
-    reason VARCHAR(255) DEFAULT '',
-    created_by INT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (invoice_id) REFERENCES sales_invoices(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS sales_return_items (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    return_id INT NOT NULL,
-    product_id INT NOT NULL,
-    qty INT NOT NULL,
-    unit_price DECIMAL(15,2) NOT NULL,
-    line_total DECIMAL(15,2) NOT NULL,
-    FOREIGN KEY (return_id) REFERENCES sales_returns(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS business_settings (
@@ -352,28 +308,6 @@ CREATE TABLE IF NOT EXISTS purchase_invoice_items (
     line_total DECIMAL(15,2) NOT NULL,
     FOREIGN KEY (purchase_id) REFERENCES purchase_invoices(id) ON DELETE CASCADE,
     FOREIGN KEY (product_id) REFERENCES products(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS sales_returns (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    return_no VARCHAR(40) NOT NULL UNIQUE,
-    invoice_id INT NOT NULL,
-    branch_id INT NOT NULL,
-    return_amount DECIMAL(15,2) NOT NULL DEFAULT 0.00,
-    reason VARCHAR(255) DEFAULT '',
-    created_by INT NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (invoice_id) REFERENCES sales_invoices(id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-CREATE TABLE IF NOT EXISTS sales_return_items (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    return_id INT NOT NULL,
-    product_id INT NOT NULL,
-    qty INT NOT NULL,
-    unit_price DECIMAL(15,2) NOT NULL,
-    line_total DECIMAL(15,2) NOT NULL,
-    FOREIGN KEY (return_id) REFERENCES sales_returns(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS bad_stock_logs (
