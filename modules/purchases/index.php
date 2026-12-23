@@ -33,6 +33,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $it->execute();
         $it->close();
 
+        // Weighted Average Cost (WAC) update on products.purchase_price
+        $oldQty = (int)$conn->query("SELECT COALESCE(SUM(good_qty),0) FROM inventory_stock WHERE product_id = {$productId}")->fetch_row()[0];
+        $oldCost = (float)($conn->query("SELECT purchase_price FROM products WHERE id = {$productId}")->fetch_row()[0] ?? 0);
+        if ($oldQty + $qty > 0) {
+            $newAvgCost = $oldQty > 0
+                ? round((($oldQty * $oldCost) + ($qty * $unitCost)) / ($oldQty + $qty), 2)
+                : round($unitCost, 2);
+            $updCost = $conn->prepare("UPDATE products SET purchase_price = ? WHERE id = ?");
+            $updCost->bind_param('di', $newAvgCost, $productId);
+            $updCost->execute();
+            $updCost->close();
+        }
+
         adjustInventory($conn, $productId, $locType, $locId, $qty, 0, 0, 'PURCHASE_GRN', $grnNo, 'Stock received from supplier');
 
         $due = $total - $paidAmount;
