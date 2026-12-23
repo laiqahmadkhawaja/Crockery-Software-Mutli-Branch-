@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#eff6ff"/><stop offset="100%" stop-color="#dbeafe"/></linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="100%" stop-color="#93c5fd" stop-opacity="0.5"/></linearGradient>
+  </defs>
+  <rect width="320" height="240" rx="16" fill="url(#bg3)"/>
+  <ellipse cx="160" cy="188" rx="95" ry="12" fill="#000" opacity="0.08"/>
+  <!-- Glass 1 -->
+  <polygon points="82,78 128,78 120,175 90,175" fill="url(#glass)" stroke="#2563eb" stroke-width="2"/>
+  <ellipse cx="105" cy="78" rx="23" ry="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <line x1="94" y1="92" x2="98" y2="165" stroke="#fff" stroke-width="3" opacity="0.8"/>
+  <!-- Glass 2 -->
+  <polygon points="137,68 187,68 178,180 146,180" fill="url(#glass)" stroke="#1d4ed8" stroke-width="2.2"/>
+  <ellipse cx="162" cy="68" rx="25" ry="6.5" fill="#eff6ff" stroke="#1d4ed8" stroke-width="2"/>
+  <line x1="150" y1="84" x2="155" y2="170" stroke="#fff" stroke-width="3.5" opacity="0.85"/>
+  <!-- Glass 3 -->
+  <polygon points="194,82 238,82 230,175 202,175" fill="url(#glass)" stroke="#2563eb" stroke-width="2"/>
+  <ellipse cx="216" cy="82" rx="22" ry="6" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <line x1="206" y1="96" x2="210" y2="165" stroke="#fff" stroke-width="3" opacity="0.8"/>
+</svg>

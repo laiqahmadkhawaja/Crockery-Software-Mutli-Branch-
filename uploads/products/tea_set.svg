@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff7ed"/><stop offset="100%" stop-color="#ffedd5"/></linearGradient>
+    <linearGradient id="pot" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#ffffff"/><stop offset="60%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#fde68a"/></linearGradient>
+  </defs>
+  <rect width="320" height="240" rx="16" fill="url(#bg2)"/>
+  <ellipse cx="160" cy="186" rx="90" ry="12" fill="#000" opacity="0.08"/>
+  <!-- Teapot -->
+  <path d="M95 115 C75 115 70 145 92 152" fill="none" stroke="#d97706" stroke-width="5" stroke-linecap="round"/>
+  <path d="M168 118 L192 98 L198 104 L172 135 Z" fill="#fff" stroke="#d97706" stroke-width="2"/>
+  <ellipse cx="132" cy="135" rx="40" ry="38" fill="url(#pot)" stroke="#d97706" stroke-width="2.5"/>
+  <ellipse cx="132" cy="98" rx="22" ry="7" fill="#fff" stroke="#d97706" stroke-width="2"/>
+  <circle cx="132" cy="87" r="6" fill="#d97706"/>
+  <!-- Cup & Saucer -->
+  <ellipse cx="215" cy="172" rx="34" ry="8" fill="#fff" stroke="#d97706" stroke-width="2"/>
+  <path d="M193 142 L237 142 L230 170 L200 170 Z" fill="#fff" stroke="#d97706" stroke-width="2"/>
+  <path d="M236 146 C248 146 248 162 233 162" fill="none" stroke="#d97706" stroke-width="3"/>
+</svg>

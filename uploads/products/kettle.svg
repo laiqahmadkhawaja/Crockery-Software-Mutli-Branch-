@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240">
+  <defs>
+    <linearGradient id="bg9" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ecfeff"/><stop offset="100%" stop-color="#cffafe"/></linearGradient>
+    <linearGradient id="kettleStl" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#94a3b8"/><stop offset="45%" stop-color="#ffffff"/><stop offset="100%" stop-color="#475569"/></linearGradient>
+  </defs>
+  <rect width="320" height="240" rx="16" fill="url(#bg9)"/>
+  <ellipse cx="160" cy="190" rx="70" ry="10" fill="#000" opacity="0.1"/>
+  <!-- Power Base -->
+  <rect x="102" y="172" width="116" height="12" rx="4" fill="#0f172a"/>
+  <!-- Handle -->
+  <path d="M196 86 C228 86 228 156 198 156" fill="none" stroke="#1e293b" stroke-width="11" stroke-linecap="round"/>
+  <!-- Spout -->
+  <path d="M112 82 L88 94 L108 116 Z" fill="#cbd5e1" stroke="#475569" stroke-width="2"/>
+  <!-- Body -->
+  <path d="M114 78 L196 78 L204 172 L106 172 Z" fill="url(#kettleStl)" stroke="#334155" stroke-width="2"/>
+  <!-- Lid -->
+  <rect x="112" y="66" width="86" height="12" rx="5" fill="#1e293b"/>
+</svg>
