@@ -46,7 +46,7 @@ foreach ($stockRows as $sr) {
     <div class="col-12 col-md-6 col-xl-4">
         <div class="card border-0 shadow-sm h-100">
             <div class="bg-light border-bottom p-2 text-center position-relative" style="height:170px;">
-                <img src="<?= BASE_URL . '/' . h($p['image_path']) ?>" alt="<?= h($p['name']) ?>" class="h-100 mw-100 object-fit-contain">
+                <img src="<?= BASE_URL . '/' . h($p['image_path']) ?>?v=2" alt="<?= h($p['name']) ?>" class="h-100 mw-100 object-fit-contain">
                 <span class="badge bg-dark position-absolute top-0 start-0 m-2"><?= h($p['sku']) ?></span>
                 <span class="badge bg-warning text-dark position-absolute top-0 end-0 m-2"><?= h($p['cat_name']) ?> › <?= h($p['sub_name']) ?></span>
             </div>

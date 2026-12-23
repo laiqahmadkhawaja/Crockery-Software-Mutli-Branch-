@@ -94,7 +94,7 @@ require_once __DIR__ . '/../../includes/header.php';
 $warehouses = $conn->query("SELECT * FROM warehouses WHERE is_active=1 ORDER BY id")->fetch_all(MYSQLI_ASSOC);
 $products = $conn->query("SELECT id, sku, name FROM products WHERE is_active=1 ORDER BY name")->fetch_all(MYSQLI_ASSOC);
 $transfers = $conn->query("
-    SELECT t.*, ti.qty, p.sku, p.name AS product_name
+    SELECT t.*, ti.qty, p.sku, p.name AS product_name, p.image_path
     FROM stock_transfers t
     JOIN stock_transfer_items ti ON ti.transfer_id = t.id
     JOIN products p ON p.id = ti.product_id
@@ -168,7 +168,12 @@ $transfers = $conn->query("
                             <?php foreach ($transfers as $t): ?>
                             <tr>
                                 <td class="fw-bold"><?= h($t['transfer_no']) ?></td>
-                                <td><?= h($t['product_name']) ?></td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="<?= BASE_URL . '/' . h($t['image_path']) ?>?v=2" alt="" style="width:32px;height:32px;" class="object-fit-contain bg-light rounded border p-0.5">
+                                        <span><?= h($t['product_name']) ?></span>
+                                    </div>
+                                </td>
                                 <td><?= h(getLocationName($conn, $t['from_type'], (int)$t['from_id'])) ?></td>
                                 <td><?= h(getLocationName($conn, $t['to_type'], (int)$t['to_id'])) ?></td>
                                 <td class="text-end fw-bold"><?= (int)$t['qty'] ?></td>

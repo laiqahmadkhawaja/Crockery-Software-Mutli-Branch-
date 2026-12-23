@@ -200,7 +200,7 @@ $products = $conn->query("
                          "wholesale" => (float)$p["wholesale_price"]
                      ]) ?>)'>
                     <div class="bg-light p-2 text-center position-relative" style="height:105px;">
-                        <img src="<?= BASE_URL . '/' . h($p['image_path']) ?>" class="h-100 mw-100 object-fit-contain" alt="">
+                        <img src="<?= BASE_URL . '/' . h($p['image_path']) ?>?v=2" class="h-100 mw-100 object-fit-contain" alt="">
                         <span class="badge <?= $p['branch_stock'] > 0 ? 'bg-success' : 'bg-danger' ?> position-absolute top-0 end-0 m-1" style="font-size:0.65rem;">
                             <?= (int)$p['branch_stock'] ?>
                         </span>

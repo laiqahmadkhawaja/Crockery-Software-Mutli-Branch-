@@ -22,7 +22,7 @@ if (!$inv) {
 }
 
 $items = $conn->query("
-    SELECT ii.*, p.name AS product_name, p.sku, p.unit
+    SELECT ii.*, p.name AS product_name, p.sku, p.unit, p.image_path
     FROM sales_invoice_items ii
     JOIN products p ON p.id = ii.product_id
     WHERE ii.invoice_id = {$invId}
@@ -269,7 +269,12 @@ require_once __DIR__ . '/../../includes/header.php';
             <tr>
                 <td class="text-center"><?= $idx + 1 ?></td>
                 <td class="text-muted"><?= h($it['sku']) ?></td>
-                <td class="fw-semibold"><?= h($it['product_name']) ?></td>
+                <td class="fw-semibold">
+                    <div class="d-flex align-items-center gap-2">
+                        <img src="<?= BASE_URL . '/' . h($it['image_path']) ?>?v=2" alt="" style="width:28px;height:28px;" class="object-fit-contain">
+                        <span><?= h($it['product_name']) ?></span>
+                    </div>
+                </td>
                 <td class="text-center"><?= (int)$it['qty'] ?> <?= h($it['unit']) ?></td>
                 <td class="text-end"><?= money($it['unit_price']) ?></td>
                 <td class="text-end fw-bold"><?= money($it['line_total']) ?></td>
