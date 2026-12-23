@@ -68,7 +68,7 @@ $users = $conn->query("SELECT u.*, r.name AS role_name, b.code AS branch_code FR
             <div class="card-header bg-white fw-bold">System Users</div>
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 small">
-                    <thead class="table-light"><tr><th>Name</th><th>Username</th><th>Role</th><th>Branch</th><th>Status</th></tr></thead>
+                    <thead class="table-light"><tr><th>Name</th><th>Username</th><th>Role</th><th>Branch</th><th>Access</th><th class="text-end">Action</th></tr></thead>
                     <tbody>
                         <?php foreach ($users as $u): ?>
                         <tr>
@@ -76,7 +76,14 @@ $users = $conn->query("SELECT u.*, r.name AS role_name, b.code AS branch_code FR
                             <td><code><?= h($u['username']) ?></code></td>
                             <td><?= h($u['role_name']) ?></td>
                             <td><?= h($u['branch_code'] ?? 'All') ?></td>
-                            <td><span class="badge <?= $u['is_active'] ? 'bg-success' : 'bg-secondary' ?>"><?= $u['is_active'] ? 'Active' : 'Inactive' ?></span></td>
+                            <td>
+                                <span class="badge <?= $u['has_custom_permissions'] ? 'bg-warning text-dark' : 'bg-light text-dark border' ?>">
+                                    <?= $u['has_custom_permissions'] ? 'Custom' : 'Role Default' ?>
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <a href="permissions.php?id=<?= (int)$u['id'] ?>" class="btn btn-sm btn-outline-dark py-0 px-2">Permissions</a>
+                            </td>
                         </tr>
                         <?php endforeach; ?>
                     </tbody>

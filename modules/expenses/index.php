@@ -152,13 +152,17 @@ $expCategories = ['Shop Rent', 'Electricity & Utilities', 'Transport & Freight',
                             <td class="text-muted"><?= h($e['description']) ?></td>
                             <td class="text-end fw-bold text-danger"><?= money($e['amount']) ?></td>
                             <td class="no-print text-end text-nowrap">
-                                <a href="edit.php?id=<?= (int)$e['id'] ?>" class="btn btn-sm btn-outline-primary py-0 px-2">Edit</a>
-                                <form method="POST" class="d-inline" onsubmit="return confirm('Delete expense <?= h($e['ref_no']) ?>?')">
-                                    <?= csrfField() ?>
-                                    <input type="hidden" name="action" value="delete_expense">
-                                    <input type="hidden" name="expense_id" value="<?= (int)$e['id'] ?>">
-                                    <button class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
-                                </form>
+                                <?php if (canFeature('expenses', 'edit')): ?>
+                                    <a href="edit.php?id=<?= (int)$e['id'] ?>" class="btn btn-sm btn-outline-primary py-0 px-2">Edit</a>
+                                <?php endif; ?>
+                                <?php if (canFeature('expenses', 'delete')): ?>
+                                    <form method="POST" class="d-inline" onsubmit="return confirm('Delete expense <?= h($e['ref_no']) ?>?')">
+                                        <?= csrfField() ?>
+                                        <input type="hidden" name="action" value="delete_expense">
+                                        <input type="hidden" name="expense_id" value="<?= (int)$e['id'] ?>">
+                                        <button class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+                                    </form>
+                                <?php endif; ?>
                             </td>
                         </tr>
                         <?php endforeach; endif; ?>

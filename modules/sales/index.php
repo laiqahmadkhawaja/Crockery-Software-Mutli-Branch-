@@ -6,13 +6,14 @@ requirePermission('sales');
 
 $conn = getDB();
 $user = currentUser();
-$canModify = hasRole([ROLE_OWNER, ROLE_BRANCH_MANAGER]);
+$canEditSale = canFeature('sales', 'edit');
+$canDeleteSale = canFeature('sales', 'delete');
 
 // Safe Void / Delete Invoice (reverses stock, khata, and logs reversal)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'void_invoice') {
     verifyCsrf();
-    if (!$canModify) {
-        setFlash('error', 'Only Owner or Branch Manager can void/delete an invoice.');
+    if (!$canDeleteSale) {
+        setFlash('error', 'You do not have permission to void/delete an invoice.');
         header('Location: index.php');
         exit;
     }
@@ -139,8 +140,10 @@ $invoices = $conn->query("
                         <a href="<?= BASE_URL ?>/modules/pos/receipt.php?id=<?= (int)$inv['id'] ?>" class="btn btn-sm btn-outline-dark" title="Print Receipt"><i class="bi bi-printer"></i></a>
                         <?php if ($st !== 'voided'): ?>
                             <a href="return.php?id=<?= (int)$inv['id'] ?>" class="btn btn-sm btn-outline-warning text-dark fw-semibold">Return</a>
-                            <?php if ($canModify): ?>
+                            <?php if ($canEditSale): ?>
                                 <a href="edit.php?id=<?= (int)$inv['id'] ?>" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <?php endif; ?>
+                            <?php if ($canDeleteSale): ?>
                                 <form method="POST" class="d-inline" onsubmit="return confirm('Void invoice <?= h($inv['invoice_no']) ?>? Stock and ledger balances will be safely reversed.')">
                                     <?= csrfField() ?>
                                     <input type="hidden" name="action" value="void_invoice">

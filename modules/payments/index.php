@@ -222,13 +222,17 @@ $payments = $conn->query("
                         <?php if (!empty($p['party_id'])): ?>
                             <a href="<?= BASE_URL ?>/modules/accounting/ledger.php?type=<?= h($p['party_type']) ?>&id=<?= (int)$p['party_id'] ?>" class="btn btn-sm btn-outline-dark py-0 px-2">Ledger</a>
                         <?php endif; ?>
-                        <a href="edit.php?id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline-primary py-0 px-2">Edit</a>
-                        <form method="POST" class="d-inline" onsubmit="return confirm('Delete <?= h($p['ref_no']) ?> and restore party balance?')">
-                            <?= csrfField() ?>
-                            <input type="hidden" name="action" value="delete_payment">
-                            <input type="hidden" name="payment_id" value="<?= (int)$p['id'] ?>">
-                            <button class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
-                        </form>
+                        <?php if (canFeature('payments', 'edit')): ?>
+                            <a href="edit.php?id=<?= (int)$p['id'] ?>" class="btn btn-sm btn-outline-primary py-0 px-2">Edit</a>
+                        <?php endif; ?>
+                        <?php if (canFeature('payments', 'delete')): ?>
+                            <form method="POST" class="d-inline" onsubmit="return confirm('Delete <?= h($p['ref_no']) ?> and restore party balance?')">
+                                <?= csrfField() ?>
+                                <input type="hidden" name="action" value="delete_payment">
+                                <input type="hidden" name="payment_id" value="<?= (int)$p['id'] ?>">
+                                <button class="btn btn-sm btn-outline-danger py-0 px-2">Delete</button>
+                            </form>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <?php endforeach; endif; ?>

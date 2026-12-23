@@ -4,8 +4,8 @@ require_once __DIR__ . '/../../includes/csrf.php';
 require_once __DIR__ . '/../../includes/functions.php';
 requirePermission('sales');
 
-if (!hasRole([ROLE_OWNER, ROLE_BRANCH_MANAGER])) {
-    setFlash('error', 'Only Owner or Branch Manager can edit invoices.');
+if (!canFeature('sales', 'edit')) {
+    setFlash('error', 'You do not have permission to edit invoices.');
     header('Location: index.php');
     exit;
 }

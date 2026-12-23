@@ -102,7 +102,9 @@ foreach ($stockRows as $sr) {
                         <span class="badge <?= $p['is_active'] ? 'bg-success' : 'bg-secondary' ?>"><?= $p['is_active'] ? 'Active' : 'Inactive' ?></span>
                     </td>
                     <td class="text-end">
-                        <a href="edit.php?id=<?= $pid ?>" class="btn btn-sm btn-outline-primary py-0 px-2">Edit</a>
+                        <?php if (canFeature('products', 'edit')): ?>
+                            <a href="edit.php?id=<?= $pid ?>" class="btn btn-sm btn-outline-primary py-0 px-2">Edit</a>
+                        <?php endif; ?>
                     </td>
                 </tr>
                 <?php endforeach; endif; ?>
